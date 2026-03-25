@@ -1,0 +1,2179 @@
+{
+  "name": "Faceless Finance Video Machine – Webhook Triggered",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-video",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a4edf641-40c1-4eb8-9d22-cbfd47f5fbcf",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -1440,
+        80
+      ],
+      "typeVersion": 2,
+      "webhookId": "fdd90aac-2214-45b4-967d-57a2ec00ee27"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ jobId: $execution.id, status: 'pending' }) }}",
+        "options": {}
+      },
+      "id": "0d008a75-22e6-41fd-9f26-727604fa52e7",
+      "name": "Respond With Job ID",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        -1440,
+        288
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Idea\": \"={{ $json.body.topic }}\",\n  \"platform\": \"={{ $json.body.platform }}\",\n  \"lengthSeconds\": \"={{ $json.body.lengthSeconds }}\",\n  \"tone\": \"={{ $json.body.tone }}\",\n  \"aiModel\": \"={{ $json.body.aiModel }}\"\n}",
+        "options": {}
+      },
+      "id": "bf6d0f92-ce8c-41ff-a099-27db2e053226",
+      "name": "Fields - Set Idea",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1216,
+        80
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $json.Idea }}\nPlatform: {{ $json.platform }}\nTarget length: {{ $json.lengthSeconds }} seconds\nTone: {{ $json.tone }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert finance content scriptwriter for faceless YouTube Shorts and Instagram Reels.\n\nWrite an engaging, hook-driven script for a {{ $('Fields - Set Idea').first().json.lengthSeconds }}-second faceless finance video.\n\nTone guide:\n- beginner: Simple language, no jargon, relatable everyday money examples\n- analytic: Data-driven, cite numbers/stats, logical structure\n- story: Narrative arc, real-world scenario, emotional stakes\n\nThe current tone is: {{ $('Fields - Set Idea').first().json.tone }}\nThe platform is: {{ $('Fields - Set Idea').first().json.platform }}\n\nRules:\n- Start with a powerful HOOK in the first 3 seconds (question, shocking stat, or bold claim)\n- Use CAPITAL LETTERS and EXCLAMATION MARKS for emphasis\n- Keep sentences short – optimized for voiceover\n- End with a strong call to action (like, follow, save)\n- Finance topics only: investing, saving, budgeting, AI money tools, passive income, crypto, stocks, side hustles\n- NO filler words, NO fluff – every word must earn its place\n- Output the script text ONLY – no labels, no scene descriptions, no extra commentary"
+            }
+          ]
+        }
+      },
+      "id": "066c109e-fe98-4ed8-95eb-60d43049a5f9",
+      "name": "60 Second Script Writer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        -896,
+        80
+      ],
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.aiModel }}",
+              "value2": "claude",
+              "operation": "equal"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "254b0674-e555-4a32-849e-2946c8ddf81e",
+      "name": "Model Router (IF)",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -1056,
+        80
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-001",
+        "options": {}
+      },
+      "id": "7b4643e0-93c9-4645-aa98-7672dda93b16",
+      "name": "Google Gemini Chat Model 1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        -896,
+        304
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kiGENXUb5IcqwPPB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "974ee00c-4264-494f-9606-c8b717d1fb09",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.text.replace(/(\\r\\n|\\n|\\r)/g, \"\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b0b9226-40f1-416d-9ffd-a039859cc7fb",
+      "name": "Fields - Script Format",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -560,
+        80
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/TxGEqnHWrfWFTfGW9XjX",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "model_id",
+              "value": "eleven_multilingual_v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4e0aac3f-7e64-4349-8db7-24fb40b633af",
+      "name": "Generate Voice",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -288,
+        80
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=faceless-video-audio-{{ $now.toISO() }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "750ae84c-055f-4c1e-bdce-256eb5948c05",
+      "name": "Upload Audio to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        -96,
+        224
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xRGehgBmsqDeZhpz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "id": "4d6e6107-1290-4370-8150-366a6b327028",
+      "name": "Make Audio File Public",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        112,
+        224
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xRGehgBmsqDeZhpz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "timestamp_granularities[]",
+              "value": "word"
+            },
+            {
+              "name": "model",
+              "value": "whisper-1"
+            },
+            {
+              "name": "response_format",
+              "value": "verbose_json"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ace908e5-68c3-4392-87ad-f71020339bb8",
+      "name": "Transcribe Audio with OpenAI Whisper",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "yNqQr9BTtjMv2tEF",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "id": "9c338cc6-ead0-4fae-8bb3-82498833c61d",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        400,
+        112
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert image generation prompt creator for finance videos. Based on the transcript below, divide the video into consecutive scenes of 2.00–4.00 seconds each. Cover the ENTIRE video duration with NO gaps.\n\nFor each scene output:\n- A vivid, cinematic image prompt aligned to the finance topic spoken\n- The start_time, end_time, and duration in seconds (2 decimal places)\n\nStyle guidance:\n- Finance visual style: clean, modern, professional\n- Use abstract money visuals, charts, cityscapes, people reviewing screens, coins, graphs\n- NO faces of real people – this is a FACELESS video\n- Rich lighting, depth, cinematic quality\n\nTranscript:\n{{ JSON.stringify($json.words) }}",
+        "hasOutputParser": true
+      },
+      "id": "2b1fc563-9607-4d63-b00a-3b6a4263f5d0",
+      "name": "Generate Image Prompts",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        592,
+        112
+      ],
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "id": "ac5f719b-874f-492d-a77d-c86cf22e2d98",
+      "name": "Google Gemini Chat Model 2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        592,
+        464
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kiGENXUb5IcqwPPB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "844ec9d4-eb79-472f-a6fd-8bad0a330f88",
+      "name": "Auto-fixing Output Parse",
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "position": [
+        672,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"start_time\": { \"type\": \"number\" },\n      \"end_time\": { \"type\": \"number\" },\n      \"duration\": { \"type\": \"number\" },\n      \"prompt\": { \"type\": \"string\" }\n    },\n    \"required\": [\"start_time\", \"end_time\", \"prompt\"]\n  }\n}"
+      },
+      "id": "7fdfa7d3-bcd4-4d42-9ee3-49f476a9dcea",
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        768,
+        464
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "id": "ff37f1db-748b-485a-8275-6b3b9f406400",
+      "name": "Split Prompts",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1088,
+        112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cloud.leonardo.ai/api/rest/v1/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpMultipleHeadersAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "height",
+              "value": "={{ 1280 }}"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.prompt }}"
+            },
+            {
+              "name": "width",
+              "value": "={{ 720 }}"
+            },
+            {
+              "name": "modelId",
+              "value": "1dd50843-d653-4516-a8e3-f0238ee453ff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "811a8e49-d1d4-485a-a9e3-b8cf3dc1400c",
+      "name": "Generate Images",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1264,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        },
+        "httpMultipleHeadersAuth": {
+          "id": "ZBv7NTVd8DqNpMjM",
+          "name": "Multiple Headers Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "dbb5edb0-ffea-474d-8689-48d3d688db6e",
+      "name": "Wait 30s",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1440,
+        112
+      ],
+      "webhookId": "9c33bc28-efda-485d-8f6a-3c53d470f28d",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.leonardo.ai/api/rest/v1/generations/{{ $json.sdGenerationJob.generationId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "f92b96ab-206a-4918-a14b-a1a89b7e866e",
+      "name": "Get Images",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1632,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cloud.leonardo.ai/api/rest/v1/generations-motion-svd",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "imageId",
+              "value": "={{ $json.generations_by_pk.generated_images[0].id }}"
+            },
+            {
+              "name": "motionStrength",
+              "value": 3
+            },
+            {
+              "name": "isPublic",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c690085-0ee7-4852-98c6-9cfc783975f1",
+      "name": "Generate Videos/Scenes",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1888,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "id": "dccb0078-f524-4c23-b88e-32f63d9079e9",
+      "name": "Wait 5 mins",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2080,
+        112
+      ],
+      "webhookId": "2c6c93bb-0dc9-4a79-8ee9-8cafbe89775f",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.leonardo.ai/api/rest/v1/generations/{{ $json.motionSvdGenerationJob.generationId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "714da8c9-65de-4563-b977-72356da2cf8a",
+      "name": "Get Videos/Scenes",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2272,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.generations_by_pk.generated_images[0].motionMP4URL }}",
+        "options": {}
+      },
+      "id": "38a87d81-bfe8-460b-b5cd-e84bafc6b65b",
+      "name": "Download Generated Videos/Scenes",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2448,
+        112
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "list",
+        "options": {}
+      },
+      "id": "29dca474-ff64-47d5-8022-f0b7a32d2e05",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        2624,
+        112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.creatomate.com/v1/renders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $credentials.creatomateApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"template_id\": \"ff8604cc-eedf-49d3-9181-7c0c7502af60\n\",\n  \"modifications\": {\n    \"audio\": \"{{ $('Upload Audio to Drive').first().json.webContentLink }}\",\n    \"clips\": {{ JSON.stringify($('Aggregate').first().json.list.map((item, i) => ({\n      \"src\": item.generations_by_pk.generated_images[0].motionMP4URL,\n      \"duration\": $('Generate Image Prompts').first().json.output[i].duration\n    }))) }},\n    \"platform\": \"{{ $('Fields - Set Idea').first().json.platform }}\",\n    \"width\": 720,\n    \"height\": 1280,\n    \"format\": \"mp4\"\n  }\n}",
+        "options": {}
+      },
+      "id": "00117c3d-8865-4acc-bb62-2145e8ac4011",
+      "name": "Render with Creatomate",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2912,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "c3d96163-ab95-41c8-a5f2-ae78d4be8546",
+      "name": "Wait 1 min (Creatomate)",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3104,
+        112
+      ],
+      "webhookId": "creatomate-wait-webhook",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://api.creatomate.com/v1/renders/{{ $json[0].id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $credentials.creatomateApiKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b60ae2fd-1b11-431a-a3ef-34f07e378112",
+      "name": "Get Creatomate Render Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3312,
+        112
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "result-status",
+              "name": "status",
+              "type": "string",
+              "value": "ready"
+            },
+            {
+              "id": "result-url",
+              "name": "videoUrl",
+              "type": "string",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "id": "result-title",
+              "name": "suggestedTitle",
+              "type": "string",
+              "value": "={{ $('Fields - Set Idea').first().json.Idea }} | Finance Short"
+            },
+            {
+              "id": "result-desc",
+              "name": "suggestedDescription",
+              "type": "string",
+              "value": "=Auto-generated finance explainer video about: {{ $('Fields - Set Idea').first().json.Idea }}. Created with AI Money Explainers."
+            },
+            {
+              "id": "result-jobid",
+              "name": "jobId",
+              "type": "string",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce7bcf9c-7b14-4c0d-8ba1-90ac8f44dfdd",
+      "name": "Respond – Video Ready",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3504,
+        112
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "# 🎬 Faceless Finance Video Machine\n\n## What this workflow does:\nReceives a topic from your frontend → writes a finance script → generates voiceover → creates AI images → animates them into video clips → assembles final MP4 via Creatomate.\n\n## Before you activate this workflow, you need API keys for:\n1. ✅ **Google Gemini** – script writing & image prompts\n2. ✅ **ElevenLabs** – voiceover generation\n3. ✅ **OpenAI** – audio transcription (Whisper)\n4. ✅ **Google Drive** – audio file hosting\n5. ✅ **Leonardo AI** – image + video scene generation\n6. ✅ **Creatomate** – final video assembly\n\n## Total time per video: ~10–12 minutes (mostly waiting for AI renders)",
+        "height": 380,
+        "width": 900,
+        "color": 4
+      },
+      "id": "9bebad38-0a19-4c18-95ce-759605d86dde",
+      "name": "📋 OVERVIEW – Read First",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1200,
+        -512
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🔗 STEP 1 – Webhook Trigger\n\n**What it does:** Your Lovable frontend sends a POST request here to start the video creation.\n\n**Your webhook URL will look like:**\n`https://YOUR-N8N-URL/webhook/create-video`\n\n**Expected JSON body from frontend:**\n```json\n{\n  \"topic\": \"3 AI tools that save money\",\n  \"platform\": \"youtube_short\",\n  \"lengthSeconds\": 60,\n  \"tone\": \"beginner\",\n  \"aiModel\": \"gemini\"\n}\n```\n\n**Respond With Job ID** immediately returns `{ jobId, status: 'pending' }` to the frontend so the user sees a loading screen right away while the video renders in the background.\n\n⚠️ Copy the webhook URL from the Webhook Trigger node and paste it into your Lovable app config.",
+        "height": 420,
+        "width": 520,
+        "color": 3
+      },
+      "id": "0fc030b4-66fc-451d-a2d0-15d6ad55c422",
+      "name": "STEP 1 – Webhook Entry Point",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1808,
+        480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## ✍️ STEP 2 – Script Generation\n\n**Fields - Set Idea** reads the incoming webhook data and stores: topic, platform, length, tone, and AI model choice.\n\n**60 Second Script Writer** sends it to your chosen AI model with a finance-optimized prompt.\n\n**AI Model choice:**\n- `gemini` → uses Google Gemini 2.0 Flash (cheaper, fast)\n- `claude` → uses Claude Sonnet (better quality)\n\n**To add your AI credentials:**\n- Click **Google Gemini Chat Model 1** → connect your Google Gemini API key\n- Click **Claude Chat Model 1** → connect your Anthropic API key\n\n**Fields - Script Format** cleans up the script (removes line breaks) so ElevenLabs reads it cleanly.",
+        "height": 380,
+        "width": 520,
+        "color": 3
+      },
+      "id": "ad7ce6d7-83ae-4127-8dfc-a9a35e557474",
+      "name": "STEP 2 – Script Generation",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -768,
+        928
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🎙️ STEP 3 – Audio Generation\n\n**Generate Voice** sends the script to ElevenLabs and gets back an MP3 voiceover.\n\n**To set up ElevenLabs:**\n1. Go to elevenlabs.io → Profile → API Keys\n2. Copy your API key\n3. In n8n: click Generate Voice node → Credentials → paste key as `xi-api-key` header\n\n**Voice ID** in the URL: `TxGEqnHWrfWFTfGW9XjX` = default ElevenLabs voice.\nChange this ID to use a different voice from your ElevenLabs library.\n\n**Upload Audio to Drive** saves the MP3 to Google Drive.\n**Make Audio File Public** makes it accessible via public URL (needed for Creatomate later).\n**Transcribe Audio with OpenAI Whisper** creates word-level timestamps used to sync images to the voiceover.\n\n⚠️ Make sure Google Drive OAuth is connected on both Drive nodes.",
+        "height": 380,
+        "width": 560,
+        "color": 3
+      },
+      "id": "5af97f88-b671-4148-b0db-08826d9c59aa",
+      "name": "STEP 3 – Audio Generation",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        688
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🧠 STEP 4 – Image Prompt Generation\n\n**Merge** combines the audio file URL (from Drive) with the word timestamps (from Whisper) so the next step knows both WHAT to show and WHEN.\n\n**Generate Image Prompts** sends the transcript to AI and gets back a list of scene descriptions with precise start/end times.\n\nOutput looks like:\n```json\n[\n  { \"start_time\": 0, \"end_time\": 3.2, \"prompt\": \"Cinematic shot of gold coins falling...\" },\n  { \"start_time\": 3.2, \"end_time\": 6.5, \"prompt\": \"Stock chart rising on a glowing screen...\" }\n]\n```\n\n**Auto-fixing Output Parser** + **Structured Output Parser** make sure the AI returns clean, usable JSON (retries automatically if format is wrong).",
+        "height": 340,
+        "width": 520,
+        "color": 3
+      },
+      "id": "0c7a3876-dcc9-4cc2-b902-acc01b57ccfb",
+      "name": "STEP 4 – Image Prompt Generation",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        496,
+        -304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🖼️ STEP 5 – Image Generation (Leonardo AI)\n\n**Split Prompts** breaks the list of scenes into individual items so they can be processed one by one.\n\n**Generate Images** sends each scene prompt to Leonardo AI and gets back a 720×1280 image (portrait/vertical format).\n\n**To set up Leonardo AI:**\n1. Go to app.leonardo.ai → Settings → API\n2. Copy your API key\n3. In n8n: click Generate Images → Credentials → paste as Bearer token\n\n**Wait 30s** gives Leonardo time to finish rendering before we try to retrieve the images.\n\n**Get Images** fetches the completed images using the generation ID.\n\n⚠️ The `modelId` in Generate Images is set to Leonardo's default. You can change it to a different model from your Leonardo account if you want a different visual style.",
+        "height": 340,
+        "width": 560,
+        "color": 3
+      },
+      "id": "6437223c-4e39-4bcb-89ff-0d1944ae784f",
+      "name": "STEP 5 – Image Generation",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1344,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🎞️ STEP 6 – Animate Images → Video Clips\n\n**Generate Videos/Scenes** sends each image back to Leonardo's Motion API which animates it into a short video clip (~4 seconds of smooth motion).\n\n`motionStrength: 3` = subtle motion (good for finance). Increase to 5–7 for more dramatic movement.\n\n**Wait 5 mins** – Leonardo's video generation takes time. Don't reduce this wait or you'll get empty results.\n\n**Get Videos/Scenes** fetches the finished animated clips.\n\n**Download Generated Videos/Scenes** downloads the MP4 data into n8n's memory.\n\n**Aggregate** collects ALL the individual video clips into one single list, ready to send to Creatomate for final assembly.\n\n⏱️ This step takes the longest – one clip per scene, each takes ~2–3 minutes.",
+        "height": 340,
+        "width": 600,
+        "color": 3
+      },
+      "id": "cd1d9759-0136-426f-81ba-ab9746e4e5a3",
+      "name": "STEP 6 – Animate Images into Video Clips",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2256,
+        576
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🎬 STEP 7 – Final Video Assembly (Creatomate)\n\n**Render with Creatomate** sends all video clips + the audio track to Creatomate which stitches them together into one polished MP4.\n\n**To set up Creatomate:**\n1. Go to creatomate.com → API Settings → copy your API key\n2. Create a new template in Creatomate (vertical 720×1280, video track + audio track)\n3. Copy the Template ID\n4. In the **Render with Creatomate** node → replace `YOUR_CREATOMATE_TEMPLATE_ID` with your real template ID\n5. In Credentials → paste your API key\n\n**Wait 1 min** gives Creatomate time to render.\n\n**Get Creatomate Render Status** checks if the video is done and gets the download URL.\n\n**Respond – Video Ready** packages the final result:\n- `videoUrl` → the MP4 download link\n- `suggestedTitle` → auto-generated title\n- `suggestedDescription` → auto-generated description\n- `jobId` → matches what was sent to the frontend\n\n⚠️ YOUR FRONTEND polls this jobId to know when the video is ready.",
+        "height": 400,
+        "width": 620,
+        "color": 3
+      },
+      "id": "b05404e7-4069-4fd4-8bb3-c6e1ae817b98",
+      "name": "STEP 7 – Final Video Assembly (Creatomate)",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3392,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-video",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "68b856bc-2aa3-4b39-9ce0-06448b65c1e3",
+      "name": "Webhook Trigger1",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -1136,
+        336
+      ],
+      "typeVersion": 2,
+      "webhookId": "e5022fbf-ead3-46cf-ae03-ace1e3e7e6a3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ jobId: $execution.id, status: 'pending' }) }}",
+        "options": {}
+      },
+      "id": "efa245fa-9153-4980-9afe-04404d87d890",
+      "name": "Respond With Job ID1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        -1136,
+        544
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-topic",
+              "name": "Idea",
+              "type": "string",
+              "value": "={{ $json.body.topic }}"
+            },
+            {
+              "id": "field-platform",
+              "name": "platform",
+              "type": "string",
+              "value": "={{ $json.body.platform ?? 'youtube_short' }}"
+            },
+            {
+              "id": "field-length",
+              "name": "lengthSeconds",
+              "type": "number",
+              "value": "={{ $json.body.lengthSeconds ?? 60 }}"
+            },
+            {
+              "id": "field-tone",
+              "name": "tone",
+              "type": "string",
+              "value": "={{ $json.body.tone ?? 'beginner' }}"
+            },
+            {
+              "id": "field-model",
+              "name": "aiModel",
+              "type": "string",
+              "value": "={{ $json.body.aiModel ?? 'gemini' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d708ab6-8d2a-437c-9774-04f99615541c",
+      "name": "Fields - Set Idea1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -896,
+        640
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $json.Idea }}\nPlatform: {{ $json.platform }}\nTarget length: {{ $json.lengthSeconds }} seconds\nTone: {{ $json.tone }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert finance content scriptwriter for faceless YouTube Shorts and Instagram Reels.\n\nWrite an engaging, hook-driven script for a {{ $('Fields - Set Idea').first().json.lengthSeconds }}-second faceless finance video.\n\nTone guide:\n- beginner: Simple language, no jargon, relatable everyday money examples\n- analytic: Data-driven, cite numbers/stats, logical structure\n- story: Narrative arc, real-world scenario, emotional stakes\n\nThe current tone is: {{ $('Fields - Set Idea').first().json.tone }}\nThe platform is: {{ $('Fields - Set Idea').first().json.platform }}\n\nRules:\n- Start with a powerful HOOK in the first 3 seconds (question, shocking stat, or bold claim)\n- Use CAPITAL LETTERS and EXCLAMATION MARKS for emphasis\n- Keep sentences short – optimized for voiceover\n- End with a strong call to action (like, follow, save)\n- Finance topics only: investing, saving, budgeting, AI money tools, passive income, crypto, stocks, side hustles\n- NO filler words, NO fluff – every word must earn its place\n- Output the script text ONLY – no labels, no scene descriptions, no extra commentary"
+            }
+          ]
+        }
+      },
+      "id": "f18985e6-a413-411d-9274-6b6a991cb342",
+      "name": "60 Second Script Writer1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        -592,
+        336
+      ],
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.aiModel }}",
+              "value2": "claude",
+              "operation": "equal"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "333d07a2-1241-4b60-9f68-75baf5db5b24",
+      "name": "Model Router (IF)1",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -752,
+        336
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "id": "8972f549-1715-4986-b1a2-2f1a86b1b96c",
+      "name": "Google Gemini Chat Model ",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        -592,
+        560
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kiGENXUb5IcqwPPB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "974ee00c-4264-494f-9606-c8b717d1fb09",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.text.replace(/(\\r\\n|\\n|\\r)/g, \"\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d1f8a3f-00ee-418d-9bd8-c437109c6bef",
+      "name": "Fields - Script Format1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -256,
+        384
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/TxGEqnHWrfWFTfGW9XjX",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "model_id",
+              "value": "eleven_multilingual_v2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "29dfe048-21b3-445f-9c04-fd7450f55b97",
+      "name": "Generate Voice1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        16,
+        400
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=faceless-video-audio-{{ $now.toISO() }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "90e3bdee-29ce-4128-b594-6cdafc5d90cb",
+      "name": "Upload Audio to Drive1",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        224,
+        480
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xRGehgBmsqDeZhpz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "id": "128628d2-e3c5-4a0f-872b-a35594b1640f",
+      "name": "Make Audio File Public1",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        416,
+        480
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "xRGehgBmsqDeZhpz",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "timestamp_granularities[]",
+              "value": "word"
+            },
+            {
+              "name": "model",
+              "value": "whisper-1"
+            },
+            {
+              "name": "response_format",
+              "value": "verbose_json"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40474ff5-5367-4354-a881-047d52b66925",
+      "name": "Transcribe Audio with OpenAI Whisper1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        320,
+        256
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "yNqQr9BTtjMv2tEF",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "id": "199db82d-8eb6-4d84-bd4b-cfdac2418a3c",
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        720,
+        368
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert image generation prompt creator for finance videos. Based on the transcript below, divide the video into consecutive scenes of 2.00–4.00 seconds each. Cover the ENTIRE video duration with NO gaps.\n\nFor each scene output:\n- A vivid, cinematic image prompt aligned to the finance topic spoken\n- The start_time, end_time, and duration in seconds (2 decimal places)\n\nStyle guidance:\n- Finance visual style: clean, modern, professional\n- Use abstract money visuals, charts, cityscapes, people reviewing screens, coins, graphs\n- NO faces of real people – this is a FACELESS video\n- Rich lighting, depth, cinematic quality\n\nTranscript:\n{{ JSON.stringify($json.words) }}",
+        "hasOutputParser": true
+      },
+      "id": "4a547acd-c1fc-4337-982b-2f85a9f23f73",
+      "name": "Generate Image Prompts1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        896,
+        368
+      ],
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "id": "5b36271e-8ddf-4305-a46a-4d43a7fff88e",
+      "name": "Google Gemini Chat Model 3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        896,
+        720
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kiGENXUb5IcqwPPB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f9e3c486-4d40-46f0-82e3-845f734e7e45",
+      "name": "Auto-fixing Output Parse1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "position": [
+        976,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"start_time\": { \"type\": \"number\" },\n      \"end_time\": { \"type\": \"number\" },\n      \"duration\": { \"type\": \"number\" },\n      \"prompt\": { \"type\": \"string\" }\n    },\n    \"required\": [\"start_time\", \"end_time\", \"prompt\"]\n  }\n}"
+      },
+      "id": "da5459e2-c33d-4f92-9fad-5099af611dc8",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1072,
+        720
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output",
+        "options": {}
+      },
+      "id": "8508f4c2-597f-499c-87ee-2139e5866857",
+      "name": "Split Prompts1",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1392,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cloud.leonardo.ai/api/rest/v1/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "height",
+              "value": "={{ 1280 }}"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.prompt }}"
+            },
+            {
+              "name": "width",
+              "value": "={{ 720 }}"
+            },
+            {
+              "name": "modelId",
+              "value": "1dd50843-d653-4516-a8e3-f0238ee453ff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14566490-0ae5-4be2-941d-43ee4d228a62",
+      "name": "Generate Images1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1584,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "845061e3-6b88-406a-ac99-2a4924f517bc",
+      "name": "Wait 30s1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1760,
+        368
+      ],
+      "webhookId": "9c33bc28-efda-485d-8f6a-3c53d470f28d",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.leonardo.ai/api/rest/v1/generations/{{ $json.sdGenerationJob.generationId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "04b2ec11-dcf7-4717-a5f8-dd49bf89bafe",
+      "name": "Get Images1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1936,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cloud.leonardo.ai/api/rest/v1/generations-motion-svd",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "imageId",
+              "value": "={{ $json.generations_by_pk.generated_images[0].id }}"
+            },
+            {
+              "name": "motionStrength",
+              "value": 3
+            },
+            {
+              "name": "isPublic",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f7a2bde8-4afe-4074-b2a0-a654db47ec92",
+      "name": "Generate Videos/Scenes1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2192,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "unit": "minutes"
+      },
+      "id": "8763cb6d-0b6e-4ef2-a642-75d6f6eee8b1",
+      "name": "Wait 5 mins1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2400,
+        368
+      ],
+      "webhookId": "2c6c93bb-0dc9-4a79-8ee9-8cafbe89775f",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.leonardo.ai/api/rest/v1/generations/{{ $json.motionSvdGenerationJob.generationId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "e70738f9-4055-4108-acfe-24326897192e",
+      "name": "Get Videos/Scenes1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2576,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.generations_by_pk.generated_images[0].motionMP4URL }}",
+        "options": {}
+      },
+      "id": "38db6ac5-88be-4102-b84a-896a91541483",
+      "name": "Download Generated Videos/Scenes1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2752,
+        368
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "list",
+        "options": {}
+      },
+      "id": "e3ced894-f576-42ae-9dad-113d2cc34226",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        2944,
+        368
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.creatomate.com/v1/renders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $credentials.creatomateApiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"template_id\": \"ff8604cc-eedf-49d3-9181-7c0c7502af60\n\",\n  \"modifications\": {\n    \"audio\": \"{{ $('Upload Audio to Drive1').first().json.webContentLink }}\",\n    \"clips\": {{ JSON.stringify($('Aggregate1').first().json.list.map((item, i) => ({\n      \"src\": item.generations_by_pk.generated_images[0].motionMP4URL,\n      \"duration\": $('Generate Image Prompts1').first().json.output[i].duration\n    }))) }},\n    \"platform\": \"{{ $('Fields - Set Idea1').first().json.platform }}\",\n    \"width\": 720,\n    \"height\": 1280,\n    \"format\": \"mp4\"\n  }\n}",
+        "options": {}
+      },
+      "id": "7c416a04-bb25-4fa2-a8ac-a7b7e477b165",
+      "name": "Render with Creatomate1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3216,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "c6e75b31-79d7-4e13-9643-3ae4beae425a",
+      "name": "Wait 1 min (Creatomate)1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3424,
+        368
+      ],
+      "webhookId": "creatomate-wait-webhook",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "url": "=https://api.creatomate.com/v1/renders/{{ $json[0].id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $credentials.creatomateApiKey }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72962852-b97a-4182-aa2a-1590fc7fb4bc",
+      "name": "Get Creatomate Render Status1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3616,
+        368
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dHjAxPOPZFeS0Cl6",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "result-status",
+              "name": "status",
+              "type": "string",
+              "value": "ready"
+            },
+            {
+              "id": "result-url",
+              "name": "videoUrl",
+              "type": "string",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "id": "result-title",
+              "name": "suggestedTitle",
+              "type": "string",
+              "value": "={{ $('Fields - Set Idea1').first().json.Idea }} | Finance Short"
+            },
+            {
+              "id": "result-desc",
+              "name": "suggestedDescription",
+              "type": "string",
+              "value": "=Auto-generated finance explainer video about: {{ $('Fields - Set Idea1').first().json.Idea }}. Created with AI Money Explainers."
+            },
+            {
+              "id": "result-jobid",
+              "name": "jobId",
+              "type": "string",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "113e9f08-c4d4-4f9b-8854-d85a73e8eff3",
+      "name": "Respond – Video Ready1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3824,
+        368
+      ],
+      "typeVersion": 3.4
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Respond With Job ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fields - Set Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields - Set Idea": {
+      "main": [
+        [
+          {
+            "node": "60 Second Script Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "60 Second Script Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "60 Second Script Writer": {
+      "main": [
+        [
+          {
+            "node": "Fields - Script Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields - Script Format": {
+      "main": [
+        [
+          {
+            "node": "Generate Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voice": {
+      "main": [
+        [
+          {
+            "node": "Upload Audio to Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Transcribe Audio with OpenAI Whisper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Audio to Drive": {
+      "main": [
+        [
+          {
+            "node": "Make Audio File Public",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Audio File Public": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio with OpenAI Whisper": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Generate Image Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Image Prompts",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Auto-fixing Output Parse",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parse": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Image Prompts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parse",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image Prompts": {
+      "main": [
+        [
+          {
+            "node": "Split Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Prompts": {
+      "main": [
+        [
+          {
+            "node": "Generate Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Images": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "Get Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images": {
+      "main": [
+        [
+          {
+            "node": "Generate Videos/Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Videos/Scenes": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 mins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 mins": {
+      "main": [
+        [
+          {
+            "node": "Get Videos/Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Videos/Scenes": {
+      "main": [
+        [
+          {
+            "node": "Download Generated Videos/Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Generated Videos/Scenes": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Render with Creatomate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render with Creatomate": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 min (Creatomate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 min (Creatomate)": {
+      "main": [
+        [
+          {
+            "node": "Get Creatomate Render Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Creatomate Render Status": {
+      "main": [
+        [
+          {
+            "node": "Respond – Video Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Respond With Job ID1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fields - Set Idea1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields - Set Idea1": {
+      "main": [
+        [
+          {
+            "node": "60 Second Script Writer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "60 Second Script Writer1": {
+      "main": [
+        [
+          {
+            "node": "Fields - Script Format1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model ": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "60 Second Script Writer1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields - Script Format1": {
+      "main": [
+        [
+          {
+            "node": "Generate Voice1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voice1": {
+      "main": [
+        [
+          {
+            "node": "Upload Audio to Drive1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Transcribe Audio with OpenAI Whisper1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Audio to Drive1": {
+      "main": [
+        [
+          {
+            "node": "Make Audio File Public1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Audio File Public1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio with OpenAI Whisper1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Generate Image Prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image Prompts1": {
+      "main": [
+        [
+          {
+            "node": "Split Prompts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model 3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Image Prompts1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Auto-fixing Output Parse1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parse1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Image Prompts1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parse1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Prompts1": {
+      "main": [
+        [
+          {
+            "node": "Generate Images1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Images1": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s1": {
+      "main": [
+        [
+          {
+            "node": "Get Images1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Images1": {
+      "main": [
+        [
+          {
+            "node": "Generate Videos/Scenes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Videos/Scenes1": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 mins1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 mins1": {
+      "main": [
+        [
+          {
+            "node": "Get Videos/Scenes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Videos/Scenes1": {
+      "main": [
+        [
+          {
+            "node": "Download Generated Videos/Scenes1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Generated Videos/Scenes1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Render with Creatomate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render with Creatomate1": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 min (Creatomate)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 min (Creatomate)1": {
+      "main": [
+        [
+          {
+            "node": "Get Creatomate Render Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Creatomate Render Status1": {
+      "main": [
+        [
+          {
+            "node": "Respond – Video Ready1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8bd0bc04-f43b-463e-b66d-58112efd4321",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eed09064f481e3c7787a176ec3b116956ed07cbb5882303c74852e04f780f7d7"
+  },
+  "id": "oNBWpXxXJxfizGdm",
+  "tags": []
+}
